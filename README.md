@@ -104,6 +104,83 @@ Navigate to **[http://localhost:5050](http://localhost:5050)** in **Google Chrom
 
 ---
 
+## 🧪 Reproducible Testing
+
+Follow these steps to verify the full system is working correctly end-to-end.
+
+### Step 1: Verify Cloud Backend Health
+
+After deploying to Google Cloud Run (see [Deployment Guide](GOOGLE_CLOUD_DEPLOYMENT.md)), confirm the service is online:
+
+```bash
+curl https://<YOUR_CLOUD_RUN_URL>/
+```
+
+**Expected Output:**
+```json
+{"gemini_api_configured": true, "service": "Voice Screen Cloud Agent", "status": "online"}
+```
+
+If you see `"status": "online"` and `"gemini_api_configured": true`, the cloud backend is healthy.
+
+### Step 2: Verify Local Client Connectivity
+
+Start the local client and confirm it connects to the cloud:
+
+```bash
+cd local_client
+pip3 install -r requirements.txt
+python3 server.py
+```
+
+**Expected Terminal Output:**
+```
+🚀 Local Executor Client starting on http://localhost:5050
+🔗 Connected to Cloud Agent at: https://<YOUR_CLOUD_RUN_URL>
+🎤 Open the URL above in Chrome for voice input
+```
+
+Then open **http://localhost:5050** in **Google Chrome**. You should see:
+- ✅ The dark glassmorphism control panel UI
+- ✅ A green "Connected" indicator in the status bar
+- ✅ The microphone button is visible and clickable
+
+### Step 3: Test the Voice Pipeline (End-to-End)
+
+Run these test scenarios in order. For each, click the 🎤 microphone button and speak the command clearly.
+
+| # | Voice Command | Expected Behavior |
+|---|--------------|-------------------|
+| 1 | **"Go to YouTube"** | Browser opens YouTube via `open_url` action. No mouse movement needed. |
+| 2 | **"Search for James Webb Space Telescope"** | Agent clicks the search bar, types the query, and presses Enter. |
+| 3 | **"What's on my screen?"** | Agent captures the screen and speaks a 2-4 sentence narration of what it sees. |
+| 4 | **"Scroll down"** | The page scrolls down smoothly. |
+| 5 | **"Open a new tab"** | Agent triggers ⌘+T hotkey to open a new browser tab. |
+
+### Step 4: Verify macOS Permissions
+
+If actions fail silently, ensure these macOS permissions are granted:
+
+```
+System Settings → Privacy & Security → Accessibility → ✅ Terminal
+System Settings → Privacy & Security → Screen Recording → ✅ Terminal
+```
+
+> **Tip:** After granting permissions, restart your terminal for changes to take effect.
+
+### Step 5: Check Cloud Logs (Optional)
+
+To view real-time processing logs from the cloud backend:
+
+```bash
+gcloud logging read "resource.type=cloud_run_revision AND resource.labels.service_name=voice-screen-agent" \
+  --limit 20 --format="value(textPayload)"
+```
+
+You should see log entries for each request showing intent parsing, Gemini vision calls, and action planning.
+
+---
+
 ## 🏗️ Project Structure
 
 ```
