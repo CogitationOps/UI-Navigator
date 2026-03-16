@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Voice Screen Agent — Hands-Free Computer Control</title>
+    <meta
+      name="description"
+      content="Control your computer with just your voice. AI-powered screen agent for motor accessibility."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <!-- ── Background Effects ────────────────────────────────── -->
+    <div class="bg-effects">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+
+    <!-- ── Main Container ────────────────────────────────────── -->
+    <div class="container">
+      <!-- ── Header ────────────────────────────────────────── -->
+      <header class="header" id="header">
+        <div class="header-left">
+          <div class="logo">
+            <span class="logo-icon">🎯</span>
+            <h1>Voice Screen Agent</h1>
+          </div>
+          <p class="tagline">Hands-free computer control powered by AI</p>
+        </div>
+        <div class="header-right">
+          <div class="status-badge" id="connectionBadge">
+            <span class="status-dot"></span>
+            <span class="status-text">Connecting...</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ── Main Grid ─────────────────────────────────────── -->
+      <main class="main-grid">
+        <!-- ── Left Column ───────────────────────────────── -->
+        <div class="left-column">
+          <!-- Voice Control Card -->
+          <section class="card voice-card" id="voiceCard">
+            <div class="card-header">
+              <h2>🎤 Voice Control</h2>
+              <span class="card-badge" id="voiceModeBadge">Ready</span>
+            </div>
+
+            <div class="mic-area">
+              <button
+                class="mic-button"
+                id="micButton"
+                aria-label="Press to speak"
+                title="Click or press Space to start speaking"
+              >
+                <div class="mic-rings">
+                  <div class="ring ring-1"></div>
+                  <div class="ring ring-2"></div>
+                  <div class="ring ring-3"></div>
+                </div>
+                <div class="mic-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"
+                    ></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    <line x1="12" y1="19" x2="12" y2="23"></line>
+                    <line x1="8" y1="23" x2="16" y2="23"></line>
+                  </svg>
+                </div>
+              </button>
+              <p class="mic-hint" id="micHint">
+                Click or press <kbd>Space</kbd> to speak
+              </p>
+            </div>
+
+            <!-- Text Input Fallback -->
+            <div class="text-input-area">
+              <div class="input-wrapper">
+                <input
+                  type="text"
+                  id="textInput"
+                  placeholder="Or type a command..."
+                  aria-label="Type a command"
+                />
+                <button
+                  class="send-button"
+                  id="sendButton"
+                  aria-label="Send command"
+                  title="Send command"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+              <button class="quick-btn" data-command="What's on my screen?">
+                👁️ Narrate Screen
+              </button>
+              <button class="quick-btn" data-command="Open Safari">
+                🌐 Open Browser
+              </button>
+              <button class="quick-btn" data-command="Open YouTube">
+                ▶️ YouTube
+              </button>
+            </div>
+          </section>
+
+          <!-- Pipeline Status Card -->
+          <section class="card status-card" id="statusCard">
+            <div class="card-header">
+              <h2>⚡ Pipeline Status</h2>
+              <span class="card-badge idle" id="pipelineBadge">Idle</span>
+            </div>
+            <div class="pipeline-stages" id="pipelineStages">
+              <div class="stage" data-stage="parsing_intent">
+                <div class="stage-indicator"></div>
+                <span>Parse Intent</span>
+              </div>
+              <div class="stage" data-stage="capturing_screen">
+                <div class="stage-indicator"></div>
+                <span>Capture Screen</span>
+              </div>
+              <div class="stage" data-stage="analyzing_screen">
+                <div class="stage-indicator"></div>
+                <span>Analyze UI</span>
+              </div>
+              <div class="stage" data-stage="planning_actions">
+                <div class="stage-indicator"></div>
+                <span>Plan Actions</span>
+              </div>
+              <div class="stage" data-stage="executing">
+                <div class="stage-indicator"></div>
+                <span>Execute</span>
+              </div>
+              <div class="stage" data-stage="complete">
+                <div class="stage-indicator"></div>
+                <span>Complete</span>
+              </div>
+            </div>
+            <div class="pipeline-detail" id="pipelineDetail">
+              <p>Waiting for a command...</p>
+            </div>
+          </section>
+        </div>
+
+        <!-- ── Right Column ──────────────────────────────── -->
+        <div class="right-column">
+          <!-- Screen Preview Card -->
+          <section class="card preview-card" id="previewCard">
+            <div class="card-header">
+              <h2>📸 Screen Preview</h2>
+              <button
+                class="icon-btn"
+                id="refreshPreview"
+                aria-label="Refresh screenshot"
+                title="Capture new screenshot"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="preview-container" id="previewContainer">
+              <div class="preview-placeholder" id="previewPlaceholder">
+                <span class="preview-icon">📷</span>
+                <p>No screenshot yet</p>
+                <small>Screenshots appear here during agent operation</small>
+              </div>
+              <img
+                class="preview-image"
+                id="previewImage"
+                alt="Screen capture"
+                style="display: none"
+              />
+            </div>
+          </section>
+
+          <!-- Action Log Card -->
+          <section class="card log-card" id="logCard">
+            <div class="card-header">
+              <h2>📜 Action Log</h2>
+              <button
+                class="icon-btn"
+                id="clearLog"
+                aria-label="Clear log"
+                title="Clear action log"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-2 14H7L5 6"></path>
+                  <path d="M10 11v6"></path>
+                  <path d="M14 11v6"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="log-container" id="logContainer">
+              <div class="log-entry system">
+                <span class="log-time">--:--</span>
+                <span class="log-icon">🤖</span>
+                <span class="log-message"
+                  >Voice Screen Agent initialized. Say something to get
+                  started!</span
+                >
+              </div>
+            </div>
+          </section>
+
+          <!-- Narration Card -->
+          <section class="card narration-card" id="narrationCard">
+            <div class="card-header">
+              <h2>💬 Screen Narration</h2>
+            </div>
+            <div class="narration-content" id="narrationContent">
+              <p class="narration-placeholder">
+                Ask "What's on my screen?" to hear a description.
+              </p>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- ── Footer ────────────────────────────────────────── -->
+      <footer class="footer">
+        <p>
+          Voice Screen Agent · Built for accessibility · Press
+          <kbd>Space</kbd> to talk
+        </p>
+      </footer>
+    </div>
+
+    <!-- ── Confirmation Modal ────────────────────────────────── -->
+    <div
+      class="modal-overlay"
+      id="confirmModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+    >
+      <div class="modal">
+        <div class="modal-header">
+          <h3 id="modalTitle">⚠️ Confirm Action</h3>
+        </div>
+        <div class="modal-body">
+          <p id="modalMessage">This action may have permanent effects.</p>
+          <div class="modal-actions-list" id="modalActionsList"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-cancel" id="modalCancel">Cancel</button>
+          <button class="btn btn-confirm" id="modalConfirm">
+            Confirm & Execute
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Cloud TTS Audio Player ────────────────────────────── -->
+    <audio id="ttsAudio" style="display: none"></audio>
+
+    <!-- ── Scripts ───────────────────────────────────────────── -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
